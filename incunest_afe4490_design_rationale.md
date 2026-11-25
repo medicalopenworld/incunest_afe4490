@@ -1798,6 +1798,41 @@ compares against the very module the neonates were referenced to and is the deci
 The reference's response mode (Normal 5-7 s / Fast 2-4 s) was not recorded; the 8 s pairing window
 of the fit covers either.
 
+**Measured 2026-11-25: three unseen preterms on the fit's own reference** (PulseNest
+`captures/sessions/BIAS_ANALYSIS_20261125/findings.md`; register `docs/spo2_r_curves.md`). The shipped
+curve, unchanged since v0.100, against the same N17 with the Nellcor OxiMax module, on three babies it had
+never seen, same probe model, R-METHOD-2, 8 s windows, usable and stationary pairs: SUBJ13 (34 wk + 2 d,
+2.27 kg) bias −0.5, sd 2.3, n 504; SUBJ14 (35 wk + 1 d, 1.74 kg) +1.0, sd 3.0, n 604; SUBJ12 (28 wk + 4 d,
+12 days old, 1.33 kg) −2.8, sd 2.7, n 1089 — −3.8 over all its usable pairs, −4.2 (p10 −6.7) in the 85–89
+band, and the same in each of its five sessions. Median R at the displayed level, SUBJ12 against the fit
+base of the table above: 94 % 0.847 vs 0.757, 96 % 0.812 vs 0.715, 98 % 0.750 vs 0.650,
+99 % 0.744 vs 0.629 — +0.09 to +0.12 at every level, an offset at the fit's own slope (the pooled
+stationary fit of the three, 125.3 − 39.4·R, lies on the shipped curve; the curve of SUBJ13 + SUBJ14 alone
+misses SUBJ12 by −2.5). SUBJ13 and SUBJ14 pooled stay within 0.04 of the fit base: 94 % 0.762, 98 % 0.649,
+99 % 0.593. Within a subject the residual does not follow PI (Spearman −0.14 / −0.06 / −0.09);
+between subjects it does (−0.62): a per-subject offset, which no window-level gate removes.
+
+What this adds to the section. The two-references argument above cannot apply here: same monitor type,
+same module, same ward as the fit base. SUBJ12 is the first subject on which the curve misses by more than
+its scatter, and it is the most immature of the seven neonates measured so far (28 wk against 30–35), the
+lightest (1.33 kg), the best perfused that day (PI median 2.1 % against 0.9 / 0.7 %) and the lighter skin
+(Monk 4 against 5). Candidates, in the sign discipline of this section (SUBJ12's R is HIGHER at the same
+displayed SpO2): (a) the thinner foot lowers R (path-length ratio towards 1) — wrong sign; fetal
+haemoglobin is negligible on the optics (Pritišanac 2021) and is highest at 28 wk, so if it mattered this
+is where it would show; (b) venous pulsation — right sign, most plausible in the best-perfused baby, and
+still not separable by processing (2026-10-27 above); (c) the one hardware difference: on SUBJ12 the IR
+channel ran at RF 50K all morning (HGAC's choice on the strong signal), 100K on SUBJ13/14. R is
+gain-invariant in theory and on the bench (PulseNest O10 2026-07-12, RF tolerance 2026-08-22), and SUBJ14
+transferred on the same board and probe (87:A4 + PPG-001), but it is the only thing that changed on our
+side; (d) our probe's site, again not recorded; (e) Nellcor's adult calibration reading a 28-week foot
+differently from a 34-week one — candidate (c) of the first list, now with the fit base and the outlier on
+the same module. Decision: nothing refitted (two subjects on the curve and one off it is not a fit, and the
+subject-level offset is the quantity the age-term question is about). The "one curve" position keeps its
+grounds and has its first counter-example: 3 points on the fit's own reference, in the band where the NICU
+targets live. Before any age term, in this order: (i) hold the IR gain at 100K on the next ≤ 30-week baby,
+or let it fall to 50K on a 34-week one — settles (c) at no cost; (ii) write down our site; (iii) the
+arterial gases of alternative 6 (iv) remain the only way to tell (b) and (e) from each other.
+
 ## 19. Tests, version check and release notes in the library's own repository (2026-10-30)
 
 **Problem.** Until 2026-10-30 the host unit tests lived in PulseNest (`test_lib/`), not here. The
