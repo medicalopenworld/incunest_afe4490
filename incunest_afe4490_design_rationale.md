@@ -96,7 +96,10 @@ Two actuators, both gains, very different costs:
 Two independent loops: IR (LED1) and RED (LED2). Each color shares one RF between its LED and ambient
 (ALED) phases (hardware: only RF_LED1/RF_LED2 exist; subtraction LED−ALED requires equal gain).
 Recommended `ENSEPGAIN=1` (independent RF per color) — R is invariant to per-color RF/ILED in steady
-state, so it does not corrupt SpO2; `ENSEPGAIN=0` penalizes the weaker color's SNR.
+state, so it does not corrupt SpO2; `ENSEPGAIN=0` penalizes the weaker color's SNR. **For ILED the
+invariance is one of amplitude only** (2026-11-27): the LED current also moves the red wavelength (at most
+8 nm per decade, mostly heat), and with it the R-to-SpO2 relation itself — −0.3 to −0.6 point at 97 % for
+50 → 25 mA (§27). RF has no such side effect.
 
 ### 2.2 Why v1 is RF-only (ILED is a weak anti-saturation actuator)
 
@@ -198,6 +201,11 @@ the DC near ~50 % FS as a *consequence*, not a chased setpoint.
 
 ILED as an actuator (computed decrements/increments; the LED-dominated corner), the AMBDAC off-spec
 zone (accessing the 1.0–1.8 V TIA band by shifting the ADC window), and multi-step feed-forward.
+**Constraint on ILED as an actuator (2026-11-27):** an R curve is fitted at one LED current, 49.8 mA
+today. If Phase 4 moves the red LED's current it must either stay within a range whose wavelength shift
+is negligible (halving costs at most 0.3-0.6 point at 97 % and 0.6-1.2 at 85 %; a quarter or less eats
+most of the 3.0-point margin below 90 %) or correct the curve for the current, from a shift measured with
+the AFE on this probe (§27). The IR LED is far less sensitive (0.04-0.05 point/nm).
 
 ---
 
@@ -230,7 +238,13 @@ Open-loop (no probe temperature sensor) → conservative caps.
 ### 4.2 Probe-dependent specs
 Medle probe: I_F max 50 mA @25 °C (peak; incubator derating pending full datasheet). Defaults are
 worst-case neonatal. LED current raised 20→50 mA preliminarily (v0.47): the real limit is
-skin-thermal + TIA saturation, not the LED.
+skin-thermal + TIA saturation, not the LED. **Correction to the v0.47 argument (2026-11-27):** the spec's
+change log justifies 50 mA by "≪ I_FP 100 mA at the AFE's ~25 % duty"; the datasheet gives I_FP at 1/8
+duty and 1 kHz (125 µs pulses), not at our 25 % and 500 Hz (500 µs). The margin holds for another reason:
+50 mA is the datasheet's continuous rating I_F, so a 25 % duty at 50 mA is inside it. Driving above 50 mA
+would need the 12.5 % duty discussed in spec §7 (the PRF bounds the duty lever), not the present one.
+Red wavelength of this probe as the library drives it: 663.1 nm centre, 664.9 nm peak, sd 0.83 nm in lot
+260521002 (§27); datasheet 663/665/667 nm at 20 mA, IR 895/905/915 nm (not measured).
 
 ### 4.3 Preterm foot dimensions
 Optical thickness ~5–10 mm (critical, **not published** in literature) — drives OT expectations and
@@ -3069,6 +3083,79 @@ PDF, the makers from PulseNest `docs/masimo_nellcor_spo2_prior_art.md` and
   gate of SpO2 reads once a combined rate exists (§22.1).
 - *`pi_disp` and `spo2_disp`* after a PI by spectral comb, if it is built (§25).
 - *Alarms:* on which quantities they act.
+
+## 27. The probe's red wavelength, the LED current and the SpO2 error budget (2026-11-19 → 2026-11-27)
+
+Source: IncuNest `Firmware/docs/notes/2026-11-23-espectrometro-sondas-y-error-spo2.md` (corrected
+2026-11-27, commit `feb80787`), which holds the instrument, the method, the per-probe table and the
+scripts' location. What a maintainer of this library needs from it:
+
+**Measured.** Ten Medle ST-S0163-26 of lot 260521002, driven by the AFE as this library does (pulsed,
+49.8 mA, 25 % duty), Gigahertz-Optik MSC15 (±1 nm on the peak): red centre **663.1 nm** (mid-point of the
+FWHM), peak **664.9 nm**, sd between probes **0.83 nm** (95 % interval 0.6-1.5 with n = 10), 2.2 nm from
+the shortest (662.0) to the longest (664.2), FWHM 20.0-20.5 nm. PPG-001 measured 662.2, 0.9 nm under the
+lot mean. Three of them under 50 mA of continuous current: 667-670 nm after warm-up, 3.4 nm apart — the
+"668 nm" this library quoted from 2026-10-27 to 2026-11-27. Same current: the 3-5 nm are heat, and the
+order of the probes changes between the two conditions. A probe is therefore characterised with the AFE,
+never with a DC source.
+
+**What was wrong, and why it matters.** The spec said the HGAC moved the red with the LED current and
+that a curve was fitted "with the mix of currents of its sessions". The HGAC has only ever moved RF
+(§2.2); the current is a policy constant, 49.8 mA, and every HOSPNAV capture confirms it (49800 µA on
+both LEDs in every `afe:` record, SUBJ08 to SUBJ14, checked 2026-11-27). The curve was fitted at one
+current. The error was harmless for the shipped curve and would not have been for Phase 4 (§2.9), which
+is why it is recorded.
+
+**Sensitivity** (Beer-Lambert, Prahl's coefficients, shipped curve). A longer red lowers R and SpO2 reads
+high: 0.13-0.26 point per nm at 97 %, 0.20-0.39 at 90 %, 0.24-0.47 at 85 %. Two bounds because the excess
+of our R over theory (0.54-0.61 at 100 % against 0.40) is unexplained: the low one if it is an additive
+offset, the high one if it is multiplicative. Temperature: 0.1-0.15 nm/°C, 0.03-0.05 point/°C.
+
+**LED current.** De Kock 1991: the red peak rises about 8 nm per ten-fold increase of intensity — an upper
+bound (1991 LEDs, drive mode not stated), and mostly heat, as our own pair of measurements shows. Lowering
+the current shortens the red and SpO2 reads LOW:
+
+| 50 mA → | red, at most | at 97 % | at 90 % | at 85 % |
+|---|---|---|---|---|
+| 25 mA | −2.4 nm | −0.3 to −0.6 | −0.5 to −1.0 | −0.6 to −1.2 |
+| 12.5 mA | −4.8 nm | −0.8 to −1.6 | −1.1 to −2.2 | −1.3 to −2.6 |
+| 5 mA | −8 nm | −1.5 to −2.9 | −2.0 to −3.9 | −2.3 to −4.6 |
+
+Pulsed as the AFE does, the estimate for 25 mA is smaller (−0.1 to −0.5 at 97 %), not measured. Pending,
+needs the spectrometer: PPG-001, IR off, red at 50 / 25 / 12.5 / 6 mA, one minute each (note §4.1).
+
+**Error budget** (one sd, SpO2 points, 90-97 %; estimates unless "measured"):
+
+| Block | Factor | This system | A commercial system |
+|---|---|---|---|
+| A, probe to probe | red wavelength | 0.1-0.3 (measured, one lot) | 0.1-0.3 |
+| A | red spectrum shape | 0.2 | 0.15 |
+| A | ambient light | 0.2 | 0.2 |
+| A | IR wavelength | 0.25 | 0.15 |
+| A | temperature | 0.15 | 0.15 |
+| A | photodiode, cable, crosstalk | 0.2 | 0.2 |
+| | **A in quadrature** | **0.45-0.55** | **0.4-0.5** |
+| | between subjects | 1.5-2.0 | 1.5-2.0 |
+| | **total at the calibrated site** | **1.6-2.1** | **1.6-2.1** |
+| B, bias off the calibrated condition | another site | 1 for the tissue; 2.7 observed on an adult finger (§18) | 1-2 |
+| B | another LED current | 0 today; at 25 mA at most 0.3-1.0, low | < 0.3 |
+| B | another probe lot | not measured; up to 0.5 at 97 % and 1 at 85 % for ±2 nm | controlled by binning |
+| | **total with the site bias** | **1.9-2.3** (1 point) / **3.1-3.4** (2.7) | **1.9-2.9** |
+| C, occasional, outside the total | placement, ageing, contact pressure | not measured (new probes) | 30 % of sensors in use faulty (Milner 2012) |
+
+Reading. (1) At the calibrated site the probe hardly moves the total: the spread between subjects
+dominates, as in a commercial system, and it is what the campaign of 2026-11-25 showed again (per-subject
+offsets from −2.8 to +1.0, §18). (2) The total is against the ward monitor, not against blood. (3) Off the
+calibrated site we touch or exceed the 3.0 of ISO 80601-2-61:2026 (201.12.1.101.1 a, Arms, declared per
+probe-monitor combination) if the 2.7-point foot-finger offset is real (§18 doubts it).
+
+**Decisions.** No binning of probes by wavelength within this lot (0.1-0.3 point, what a commercial system
+achieves with binning). No correction of the curve for the probe it was fitted with: the unit used on
+2026-09-23 was not recorded (nor its suffix, -25 or -26), but if it was one of this lot it lies within
+1.1 nm of the lot mean (PPG-001, the probe of 2026-11-25, is 0.9 nm under it), i.e. at most 0.15-0.3 point
+at 97 %, below what the fit resolves. **With every new lot:** measure 5-10 probes with the AFE, IR at 0 mA, and compare
+the mean centre with 663.1 nm; beyond 1 nm, correct the curve for that lot. Record the lot and our own
+probe number in every calibration session. Between lots there is no data yet.
 
 ## Appendix — source rationale (to distill at consolidation)
 

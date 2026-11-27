@@ -1269,12 +1269,22 @@ or tried, with its data, range, residuals and state, is in the PulseNest registe
 The default pair matches since v0.100 (it raised the mismatch warning by itself from v0.98 to
 v0.99: the only curve was R-METHOD-0's). A curve is for one probe model: this one is for the Medle
 ST-S0163 and says nothing about the UpnMed U401-D. The registry of all curves, with their data and
-fitting method, lives in PulseNest (`docs/spo2_r_curves.md`). Medle ST-S0163 wavelengths: red **668 nm**
-measured with a visible spectrometer at 50 mA (667-670 nm across units; datasheet 665 nm), IR 905 nm.
-The HGAC moves the red with the LED current (≈ +8 nm per decade, de Kock 1991), so a curve is fitted
-with the mix of currents of its sessions; against a 660 nm device our R is 6-10 % lower (+1.0 point at
-97 %, +2.2 at 85 %, +3.5 at 70 % if read through a 660 nm curve), one more reason why no published
-660 nm curve is transplantable (PulseNest `docs/r_curve_calibration_survey.md` §6, 2026-10-27).
+fitting method, lives in PulseNest (`docs/spo2_r_curves.md`). Medle ST-S0163 wavelengths: red **663.1 nm
+centre, 664.9 nm peak, as this library drives it** (pulsed, 49.8 mA, 25 % duty; MSC15 spectrometer, ten
+probes of lot 260521002, 2026-11-19: sd 0.83 nm, 2.2 nm from the shortest to the longest, FWHM
+20.0-20.5 nm; datasheet 665 nm, 663-667, at 20 mA), IR 905 nm (datasheet; beyond the spectrometer's range).
+The **668 nm** written here until 2026-11-27 was a peak under 50 mA of *continuous* current: the same
+current, 3-5 nm longer by self-heating, since the AFE lights the LED a quarter of the time. **The LED
+current does not change:** the HGAC moves RF only (§5.8) and the current stays at its default, 49.8 mA
+(every `afe:` record of every HOSPNAV capture from SUBJ08 to SUBJ14 carries 49800 µA on both LEDs,
+checked 2026-11-27), so the curve was fitted at one current, not at a mix; the sentence that said the
+HGAC moved the red with the LED current was wrong. Were the current ever lowered, the red would shorten
+and SpO2 read low: at most 8 nm per decade (de Kock 1991, an upper bound, mostly heat), i.e. −0.3 to −0.6
+point at 97 % for 50 → 25 mA (rationale §27). Against a 660 nm device our R is lower, so a 660 nm curve
+reads our probe high: about +0.4 to +0.6 point at 97 %, +0.8 to +1.4 at 85 %, +1.3 to +2.2 at 70 % for
+our 3-5 nm (Beer-Lambert, scaled from the 8 nm figures of the survey; up to twice that if the excess of
+our R over theory is multiplicative), one more reason why no published 660 nm curve is transplantable
+(PulseNest `docs/r_curve_calibration_survey.md` §6, 2026-10-27, revised 2026-11-27).
 
 On the wire (PulseNest fw ≥ 0.16), `$CFG` carries `spo2_r_method_id`, `spo2_r_curve_id`,
 `spo2_r_curve_r_method_id`, `spo2_r_curve_method_match`, `spo2_r_curve_a`, `spo2_r_curve_b`
