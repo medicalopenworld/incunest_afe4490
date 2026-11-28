@@ -1598,6 +1598,25 @@ on the 15 SUBJ10 windows the gate lets through (2.05 → 4.62). Decision: nothin
 gate stays the artefact criterion; the harmonic estimator is a candidate second R only if a later
 campaign confirms the 0.1-0.3 Arms gain; the decorrelation as formulated is not usable here.
 
+**Measured again 2026-11-28 with the 2026-11-25 campaign: not confirmed, by one subject.** The harmonic
+estimator (b) against the regression on seven neonates (PulseNest `experiments/r_harmonic_ab_20261128.py`,
+report `docs/r_harmonic_ab_20261128.md`; SUBJ12-14 read from the board captures themselves, which carry OT
+and HR3). Criterion fixed with Alex before measuring: under the pulse gate, Arms lower by ≥ 0.2 point in at
+least 5 of 7, none of the still ones worse by more than 0.2, and ≥ 95 % of the regression's windows
+published; SUBJ10 apart. Result, Arms regression → harmonic 6 s: SUBJ08 2.42 → 2.42, SUBJ09 2.39 → 2.07,
+SUBJ11 1.23 → 1.08, SUBJ12 4.85 → 3.97, SUBJ13 2.47 → 2.08, SUBJ14 2.77 → 1.56; SUBJ10 2.05 → 4.62 on 15
+windows. Four gains of 0.2 or more, five needed; no still neonate worse; 99.5 % of the windows published.
+What the verdict does not show: the October numbers repeat exactly and the gain is larger on the three
+unseen subjects; the six still neonates pooled go from Arms 3.16 to 2.62 and from 16.0 to 11.6 % of windows
+beyond 4 points; the gain is in scatter (sd lower in all six) and grows as the signal weakens (SUBJ14, PI
+0.66 %: sd 2.49 → 1.54 on the common windows), so an absolute 0.2 cannot be met where Arms is already 1.2.
+It does not touch SUBJ12's offset (bias −3.70 → −3.19; §18). It is worse on the few SUBJ10 windows the gate
+lets through: selecting the pulse harmonics is no protection against motion at the pulse rate. The 10.24 s
+window adds nothing. Decision: nothing changes in the library; whether (b) stays a candidate — offline
+runner and lab as a second R, cost on the ESP32-S3, its causal form, a re-fit of the curve — is pending
+with Alex. Without the pulse gate the regression's Arms on the new subjects is 6.89 / 5.00 / 11.47: the
+gate is worth far more than the estimator.
+
 ### 17.1 HR3 — spectrum preprocessing and harmonic combination, measured and not adopted (2026-10-21)
 
 **Context.** HR3 finds the pulse fundamental with the Harmonic Product Spectrum `P[k]·P[2k]·P[3k]`
@@ -1828,9 +1847,11 @@ between subjects it does (−0.62): a per-subject offset, which no window-level 
 
 What this adds to the section. The two-references argument above cannot apply here: same monitor type,
 same module, same ward as the fit base. SUBJ12 is the first subject on which the curve misses by more than
-its scatter, and it is the most immature of the seven neonates measured so far (28 wk against 30–35), the
-lightest (1.33 kg), the best perfused that day (PI median 2.1 % against 0.9 / 0.7 %) and the lighter skin
-(Monk 4 against 5). Candidates, in the sign discipline of this section (SUBJ12's R is HIGHER at the same
+its scatter. Among the three subjects of that day it is the most immature (28 wk against 34–35), the
+lightest (1.33 kg), the best perfused (PI median 2.1 % against 0.9 / 0.7 %) and the lighter skin (Monk 4
+against 5). **Corrected 2026-11-28:** this sentence said "of the seven neonates measured so far (28 wk
+against 30–35)", which is wrong: the fit base itself is more immature — SUBJ08 27 wk + 3 d and 1.16 kg,
+SUBJ09 26 wk + 1 d and 1.53 kg — so immaturity and birth weight do not single SUBJ12 out (below). Candidates, in the sign discipline of this section (SUBJ12's R is HIGHER at the same
 displayed SpO2): (a) the thinner foot lowers R (path-length ratio towards 1) — wrong sign; fetal
 haemoglobin is negligible on the optics (Pritišanac 2021) and is highest at 28 wk, so if it mattered this
 is where it would show; (b) venous pulsation — right sign, most plausible in the best-perfused baby, and
@@ -1846,6 +1867,91 @@ grounds and has its first counter-example: 3 points on the fit's own reference, 
 targets live. Before any age term, in this order: (i) hold the IR gain at 100K on the next ≤ 30-week baby,
 or let it fall to 50K on a 34-week one — settles (c) at no cost; (ii) write down our site; (iii) the
 arterial gases of alternative 6 (iv) remain the only way to tell (b) and (e) from each other.
+
+**Re-analysed 2026-11-27: two curves? What changed since 2026-10-25, the R method, and a recommendation
+(not decided by Alex).** Alex's concern: on an adult the library reads 100 % almost always; his home
+oximeters read 1-2 points above the MS100's setting, the library 3-4.
+
+*What a month of evidence removed from the list of causes.* (1) Two reference conventions: the neonatal
+reference is a Nellcor OxiMax module (2026-10-27). (2) The R estimator: the foot-finger intercept is
+3.1-3.25 points with the regression, the decorrelation and the harmonic bins alike (2026-10-27). (3) The
+LEDs: one probe model, one lot, red 663.1 nm with sd 0.83 nm, one current (§27). (4) Tissue thickness: a
+diffusion-slab model (PulseNest log 2026-11-27, not versioned) gives at most 1.6 points between 5 and
+17 mm, nearly all of it below 8 mm, and with the wrong sign (a thin foot lowers R). What remains: the
+site in a sense the thickness does not capture (venous component, bone, fit of the clip), the consumer
+references on the adult side, and the subject.
+
+*What it added.* (5) The subject. Per-subject offsets of the shipped curve on the fit's own reference:
+SUBJ11 −0.2, SUBJ13 −0.5, SUBJ14 +1.0, SUBJ12 −2.8 — a between-subject sd near 1.5 points among
+neonates, as in commercial systems (§27). The "adult finger" group is ONE subject (SUBJ01), +2.7 to
++3.0: less than two such sd from the neonatal mean. "Adults read 3 high" and "Alex reads 3 high" cannot
+be told apart with the data in hand; the simulator agreeing with him is not evidence (EE.4). (6) The
+adult convention is itself 1-2 points wide: the home oximeters read that much above the MS100's Nellcor
+table (Alex, 2026-11-27), so an adult intercept taken from either is uncertain by as much.
+
+*The R method.* R-METHOD-2 stays: nothing is scheduled to replace it. The harmonic-bin R is a candidate
+second estimator only if a later campaign confirms its 0.1-0.3 Arms gain (§17); the decorrelation is not
+usable. What is planned around SpO2 acts after R, not on it: the artefact detector on pulsatile
+structure, the averaging, the SQI. Two open items would move R by a small amount and so force a refit:
+the DC split (DC of the subtraction vs DC of R) and the sample-rate dependence of the derivative. A curve
+belongs to (probe, site, R method); the raw OT of every session is recorded, so a refit is a replay, and
+the library flags a method mismatch. Consequences for this question: the method does not block a second
+curve, and — since the offset is estimator-invariant — will not dissolve it either; every method change
+costs one refit per shipped curve, and the adult data set (one subject, 91-99 %, consumer references)
+supports an intercept only. Curves of that quality belong in the register as bench curves, not in the
+library as shipped defaults.
+
+*Options, weighed.*
+
+| Option | For | Against |
+|---|---|---|
+| A. One curve, neonatal (today) | the product population; agrees with the monitor the NICU acts on, whose target ranges were set with such oximeters; no selector to leave wrong | adult bench work sits at the 100 % clamp (52-84 % of the time); the MS100 reads +2.9; demos look broken |
+| B. Second shipped curve, adult finger, chosen by the integrator | adult and simulator readings agree with commercial devices | one subject, non-traceable references, intercept only; a wrong selection reads a neonate 2.9 LOW in the 90-95 band → more oxygen given (hyperoxia, the SUPPORT/BOOST direction); doubles every refit; IncuNest never measures adults |
+| C. One curve + per-site offset | says honestly what the adult data estimate | same selection risk as B |
+| D. Nellcor-convention curve for everyone | adult, simulator, home devices agree | −1.9 to −5.7 against the ward monitor on the six neonates (the offsets above minus 2.9); rejected again |
+| E. Runtime selection as bench tooling only (`$SET`, label in `$CFG` and in every capture, boot default always neonatal, no HMI) | removes Alex's concern on the bench at once; needed by any comparison; no clinical surface | a bench curve left selected on a PulseNest board taken to the ward — mitigated by the boot default and by the label in the data |
+| F. Curve by gestational age | SUBJ12 (28 wk) | one subject; SUBJ11 (30 wk, 1.5 kg) transfers; not an axis the optics see |
+
+**Recommendation.** A + E now; B/C only on evidence; F not opened. Concretely: (i) keep the neonatal
+curve as the only shipped default; (ii) give PulseNest's firmware the runtime selection of alternative 5
+and use the register's `R-CURVE-STS0163-MS100-20261019` (121.06 − 39.11·R) as the labelled bench curve
+for adult and simulator work — the library needs no change, `setSpO2RCurve()` exists; (iii) before any
+shipped second curve, in order of cost: three to five more adults on the same probe and home oximeters
+(is it adults or is it SUBJ01?), Alex's finger on the N17's adult sensor with the Medle at once (the
+reference or the site?), the Medle on an adult foot and on a thin site, and the clinical arterial gases;
+(iv) rule fixed beforehand: a second curve, selected by site in the integrator's configuration and never
+at the bedside, enters the library only if the other adults repeat the +2.5-3 AND the N17's adult sensor
+agrees with the home devices within 1 point; if the N17 reads the finger 2-3 above them, the offset is
+the reference and one curve stays.
+
+**Looked at 2026-11-28: the per-subject offset does not follow birth weight or gestational age.** Offset
+= reference − (123.98 − 39.13·R), median over the stationary windows under the pulse gate (PulseNest
+`captures/sessions/R_HARMONIC_AB_20261128/ab_windows.csv`; positive = our reading is low):
+
+| Subject | Birth weight | Gestational age at birth | Postnatal age | Offset | Per session |
+|---|---|---|---|---|---|
+| SUBJ08 | 1.16 kg | 27 wk + 3 d | 21 d | −0.7 | −1.3 / −0.5 / −0.4 |
+| SUBJ12 | 1.33 kg | 28 wk + 4 d | 12 d | **+2.6** | +2.7 / +2.8 / +2.5 |
+| SUBJ11 | 1.50 kg | 30 wk | 2 d | +0.2 | −0.1 / +0.6 / −0.1 |
+| SUBJ09 | 1.53 kg | 26 wk + 1 d | not recorded | +0.2 | +0.5 / +0.1 |
+| SUBJ14 | 1.74 kg | 35 wk + 1 d | 5 d | −1.4 | −1.4 |
+| SUBJ13 | 2.27 kg | 34 wk + 2 d | 6 d | +0.5 | +0.1 / 0.0 / +0.7 |
+| SUBJ10 | 2.75 kg | 39 wk + 4 d | 1 d | (−2.6) | 15 windows, motion subject |
+| SUBJ01, adult finger | — | — | — | −3.1 | −3.5 / −2.9 / −3.1 (home oximeter) |
+
+Spearman over the six still neonates: offset against birth weight −0.03, against gestational age −0.09,
+against the median PI +0.31; none distinguishable from zero with n = 6. The offset is a property of the
+subject and stable across that subject's sessions (within 0.3 for SUBJ12, 0.9 at most), not noise. The
+two lightest and most immature subjects bracket the outlier: SUBJ08 (1.16 kg) −0.7 and SUBJ11 (1.50 kg)
++0.2 on either side of SUBJ12 (1.33 kg) +2.6. With SUBJ10 added the correlations turn negative (weight
+−0.39, post-menstrual age −0.71, p 0.11) and point towards the adult's −3.1, but SUBJ10 is fifteen
+windows of a moving baby on its first day of life, and one point carries the whole trend. So: no evidence
+for a weight or age term among preterms of 1.2–2.3 kg; an open possibility, resting on one weak point,
+that a term newborn already reads like the adult. Limits: the weights are BIRTH weights (SUBJ08 was 21
+days old, SUBJ12 12), the foot's thickness under the probe — the variable the optics would see — was
+never measured, and neither was our probe's exact site. To record from the next campaign on: weight on
+the day, the thickness of the foot at the probe (calliper, or the opening of the clip), the site. A
+term baby measured still would be worth more to this question than another preterm.
 
 ## 19. Tests, version check and release notes in the library's own repository (2026-10-30)
 
