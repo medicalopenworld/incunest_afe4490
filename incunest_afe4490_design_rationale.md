@@ -1953,6 +1953,32 @@ never measured, and neither was our probe's exact site. To record from the next 
 the day, the thickness of the foot at the probe (calliper, or the opening of the clip), the site. A
 term baby measured still would be worth more to this question than another preterm.
 
+**Looked at 2026-11-29: the form of the curve is not the explanation (PulseNest
+`docs/r_curve_shape_20261129.md`).** The four MS100 tables read on 2026-11-28 bend (R falls 1.2-1.5 times
+faster per point of SpO2 above 95 % than below), and the shipped curve is a line that reaches 100 % where
+those tables say 96.5-97.7 %. Alex asked whether the line is the error. Criterion fixed beforehand ("it
+bends" if R changes at least 15 % more per point in 95-99 % than in 88-94 %, in every leave-one-baby-out
+and in 4 of 5 babies on their own; reference level 100 % out). Result on the six still neonates: -0.0303
+against -0.0286 R per point, ratio 0.95; leave-one-out 0 of 6; 2 of 5 on their own; resampling whole
+episodes 0.78-1.08. The same test returns 1.28 for the Nellcor table sampled like the data and 1.27 for
+the simulator sweep, so a bend of that size would have been seen. With one offset per baby removed the
+line's error is flat within +-0.4 point from 92 to 100 %. Alternatives this closes for now: a quadratic
+or a table in place of `spo2_r_curve_a/b` (no evidence in tissue; the simulator's tables are Contec's, of
+unknown origin, and are not a model of this probe on a neonatal foot). What the data do show: (1) the
+slope with one offset per baby is 36.0 points per unit of R against the shipped 39.13, about 1 point low
+at 88-91 %; (2) a pooled fit moves between 33 and 47 with reference level 100 in or out and with the mix
+of babies, which is what moved the SUBJ08+SUBJ09 refit from 39.1 to 34.9 (the OCR readings of confidence
+0.5 are unbiased, +0.005 point); (3) the adult has the babies' slope in 95-99 % (-0.0280) and sits 3.8-4.1
+points above them at every level, so the neonate-adult difference is a shift in R at equal reference
+SpO2, which no single curve of any form can produce. Not decided (Alex): moving the slope towards 36 at
+the next refit, and fitting with one offset per subject instead of pooling. Alex did not accept "a line" as
+closed (2026-11-29): the result supports "a line is sufficient between 88 and 99 %", not the form outside
+it, where theory and every maker's table give a curve and the simulator's tables steepen (about 51 points
+per unit of R between 72 and 84 %): a line would read high in hypoxia. Open: a curve of the simulator's
+or the theory's form fitted to the babies with only position and scale free, against the line. Limits: the reference is a
+monitor (1-point steps, own averaging, ceiling at 100 %), six preterm or late-preterm babies, 191 windows
+at 88-90 %, most of them one baby.
+
 ## 19. Tests, version check and release notes in the library's own repository (2026-10-30)
 
 **Problem.** Until 2026-10-30 the host unit tests lived in PulseNest (`test_lib/`), not here. The
