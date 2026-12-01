@@ -797,6 +797,12 @@ on every sample of the 24 HOSPNAV parts. Decisions taken with it:
   provisional (§9 above): it costs nothing on the corpus and has not been measured on pulse-less
   input. r travels in `AFE4490Data::spo2_r_method2_reg_corr`; whether the `$M4` frame carries it is the
   firmware's call (its 288-byte slot has ~10 B of margin after the 7-figure OT).
+  *Note, 2026-12-01 — r has since been measured without a pulse (pointer only; the 0.8 is unchanged
+  and no decision has been taken).* One adult, two hands cooled in turn until the pulse was lost
+  (PI 0.08–0.25 %): r 0.0 ± 0.1 with no pulse, and the gate withheld SpO2 for the whole of it. With
+  a weak pulse (PI 0.4–1.2 %) r was 0.83–0.97 and SpO2 was published; r crosses 0.8 at a PI of about
+  0.5–0.7 %, i.e. about where the SQI ramp reaches 0, so the two do not act independently. PulseNest
+  repository: `docs/two_hand_crossover_20261130.md`, `docs/low_perfusion_estimator_and_delay_20261201.md`.
 - **The curve is fitted on the library's own R** (`fit_method2.py`, same pairs, stationarity rule
   and bin fit as the step-1 table): SpO2 = 123.98 − 39.13·R, pooled over 3455 windows of the two
   subjects — the same numbers §10 obtained through the runner's candidate (124.0 − 39.1·R), by a
@@ -1744,6 +1750,20 @@ adult-calibrated sensor (MAX-N 2.5, Masimo 2.9, Mindray 2.4-2.9 Arms) is incompa
 sensor-level foot/finger shift of 2.7 points, since Arms contains the bias; so the tissue part of
 our offset is most likely ≤ 1 point and the rest sits in (a) or (c). That is the 2026-10-19
 hypothesis again, now with the sign argument behind it, and still not a measurement.
+
+*Note, 2026-12-01 — the regression dilution has since been measured (pointer only; investigation
+open, nothing decided, no number of the library changed).* A real pulse scaled down over real
+no-pulse noise, replayed through the library: R-METHOD-2 reads high as a function of its own
+correlation r — about half a point of SpO2 at r 0.95, one at 0.90, two at 0.83; the noise is
+correlated between red and infrared, so the fall of R is about a third of R·(1 − r) and R / r
+overcorrects. One adult finger cooled to PI 0.5–1 % read higher than that at the same r; how much
+of the difference is level and how much is the delay between the two sites compared is not
+settled. Reports in the PulseNest repository: `docs/apnea_low_perfusion_20261130.md`,
+`docs/two_hand_crossover_20261130.md`, `docs/low_perfusion_estimator_and_delay_20261201.md`
+(script `experiments/pulse_noise_mix_20261201.py`). On the seven HOSPNAV neonates (every second with
+the probe applied, `experiments/neonates_r_vs_pi_20261201.py`) the median r is 0.98–0.997 on five;
+SUBJ14 spends 64 % of its time at PI below 1 % with a median r of 0.90 there, and SUBJ10 (moving)
+has a median r of 0.95.
 
 **Why "a curve per age" was and remains the wrong axis.** Age is not a variable the optics see.
 What varies is the sensor (λ, geometry), the application site (tissue, venous component), the R
